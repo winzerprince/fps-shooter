@@ -1,0 +1,143 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2_player"]
+
+[sub_resource type="Environment" id="Environment_pit"]
+background_mode = 1
+background_color = Color(0.04, 0.02, 0.08, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.45, 0.4, 0.6, 1)
+ambient_light_energy = 0.6
+
+[sub_resource type="StandardMaterial3D" id="Mat_floor"]
+albedo_color = Color(0.12, 0.12, 0.16, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_wall"]
+albedo_color = Color(0.08, 0.2, 0.25, 1)
+emission_enabled = true
+emission = Color(0, 0.6, 0.7, 1)
+emission_energy_multiplier = 0.3
+
+[sub_resource type="StandardMaterial3D" id="Mat_pillar"]
+albedo_color = Color(0.3, 0.05, 0.3, 1)
+emission_enabled = true
+emission = Color(1, 0.1, 0.8, 1)
+emission_energy_multiplier = 0.6
+
+[sub_resource type="BoxMesh" id="Mesh_floor"]
+material = SubResource("Mat_floor")
+size = Vector3(40, 1, 40)
+
+[sub_resource type="BoxShape3D" id="Shape_floor"]
+size = Vector3(40, 1, 40)
+
+[sub_resource type="BoxMesh" id="Mesh_wall"]
+material = SubResource("Mat_wall")
+size = Vector3(40, 4, 1)
+
+[sub_resource type="BoxShape3D" id="Shape_wall"]
+size = Vector3(40, 4, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_pillar"]
+material = SubResource("Mat_pillar")
+size = Vector3(2, 4, 2)
+
+[sub_resource type="BoxShape3D" id="Shape_pillar"]
+size = Vector3(2, 4, 2)
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_main")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_pit")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.5, 0.866, 0, -0.866, 0.5, 0, 10, 0)
+light_color = Color(0.8, 0.75, 1, 1)
+
+[node name="Arena" type="Node3D" parent="."]
+
+[node name="Floor" type="StaticBody3D" parent="Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Arena/Floor"]
+mesh = SubResource("Mesh_floor")
+
+[node name="Shape" type="CollisionShape3D" parent="Arena/Floor"]
+shape = SubResource("Shape_floor")
+
+[node name="WallNorth" type="StaticBody3D" parent="Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -20)
+
+[node name="Mesh" type="MeshInstance3D" parent="Arena/WallNorth"]
+mesh = SubResource("Mesh_wall")
+
+[node name="Shape" type="CollisionShape3D" parent="Arena/WallNorth"]
+shape = SubResource("Shape_wall")
+
+[node name="WallSouth" type="StaticBody3D" parent="Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 20)
+
+[node name="Mesh" type="MeshInstance3D" parent="Arena/WallSouth"]
+mesh = SubResource("Mesh_wall")
+
+[node name="Shape" type="CollisionShape3D" parent="Arena/WallSouth"]
+shape = SubResource("Shape_wall")
+
+[node name="WallEast" type="StaticBody3D" parent="Arena"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 20, 2, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Arena/WallEast"]
+mesh = SubResource("Mesh_wall")
+
+[node name="Shape" type="CollisionShape3D" parent="Arena/WallEast"]
+shape = SubResource("Shape_wall")
+
+[node name="WallWest" type="StaticBody3D" parent="Arena"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -20, 2, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Arena/WallWest"]
+mesh = SubResource("Mesh_wall")
+
+[node name="Shape" type="CollisionShape3D" parent="Arena/WallWest"]
+shape = SubResource("Shape_wall")
+
+[node name="PillarNE" type="StaticBody3D" parent="Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2, -8)
+
+[node name="Mesh" type="MeshInstance3D" parent="Arena/PillarNE"]
+mesh = SubResource("Mesh_pillar")
+
+[node name="Shape" type="CollisionShape3D" parent="Arena/PillarNE"]
+shape = SubResource("Shape_pillar")
+
+[node name="PillarNW" type="StaticBody3D" parent="Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 2, -8)
+
+[node name="Mesh" type="MeshInstance3D" parent="Arena/PillarNW"]
+mesh = SubResource("Mesh_pillar")
+
+[node name="Shape" type="CollisionShape3D" parent="Arena/PillarNW"]
+shape = SubResource("Shape_pillar")
+
+[node name="PillarSE" type="StaticBody3D" parent="Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2, 8)
+
+[node name="Mesh" type="MeshInstance3D" parent="Arena/PillarSE"]
+mesh = SubResource("Mesh_pillar")
+
+[node name="Shape" type="CollisionShape3D" parent="Arena/PillarSE"]
+shape = SubResource("Shape_pillar")
+
+[node name="PillarSW" type="StaticBody3D" parent="Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 2, 8)
+
+[node name="Mesh" type="MeshInstance3D" parent="Arena/PillarSW"]
+mesh = SubResource("Mesh_pillar")
+
+[node name="Shape" type="CollisionShape3D" parent="Arena/PillarSW"]
+shape = SubResource("Shape_pillar")
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 12)
