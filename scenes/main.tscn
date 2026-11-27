@@ -1,8 +1,9 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="3_hud"]
+[ext_resource type="PackedScene" path="res://scenes/enemy.tscn" id="4_enemy"]
 
 [sub_resource type="Environment" id="Environment_pit"]
 background_mode = 1
@@ -10,6 +11,12 @@ background_color = Color(0.04, 0.02, 0.08, 1)
 ambient_light_source = 2
 ambient_light_color = Color(0.45, 0.4, 0.6, 1)
 ambient_light_energy = 0.6
+
+[sub_resource type="NavigationMesh" id="NavMesh_arena"]
+geometry_parsed_geometry_type = 1
+geometry_collision_mask = 1
+agent_radius = 0.5
+agent_height = 2.0
 
 [sub_resource type="StandardMaterial3D" id="Mat_floor"]
 albedo_color = Color(0.12, 0.12, 0.16, 1)
@@ -57,7 +64,8 @@ environment = SubResource("Environment_pit")
 transform = Transform3D(1, 0, 0, 0, 0.5, 0.866, 0, -0.866, 0.5, 0, 10, 0)
 light_color = Color(0.8, 0.75, 1, 1)
 
-[node name="Arena" type="Node3D" parent="."]
+[node name="Arena" type="NavigationRegion3D" parent="."]
+navigation_mesh = SubResource("NavMesh_arena")
 
 [node name="Floor" type="StaticBody3D" parent="Arena"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
@@ -144,3 +152,9 @@ shape = SubResource("Shape_pillar")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 12)
 
 [node name="HUD" parent="." instance=ExtResource("3_hud")]
+
+[node name="GlitchA" parent="." instance=ExtResource("4_enemy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -12)
+
+[node name="GlitchB" parent="." instance=ExtResource("4_enemy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -12)
