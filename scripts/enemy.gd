@@ -2,8 +2,9 @@ class_name Enemy
 extends CharacterBody3D
 ## A Glitch: a compressed mind from the Sleeper Incident, dumped into the Pit.
 ## It hunts anything still connected. Chases its target over the navmesh,
-## takes damage, and shatters into dead pixels when health hits zero.
-## On death it is hidden and switched off, not deleted, so it can be reused later (pooling).
+## hits it when in reach, and shatters into dead pixels when health hits zero.
+## Glitches are pooled: on death they are hidden and switched off, never deleted,
+## and the wave spawner brings them back with reset().
 
 signal died(enemy: Enemy)
 
@@ -11,6 +12,9 @@ signal died(enemy: Enemy)
 @export var move_speed: float = 3.5 ## metres per second
 @export var repath_interval: float = 0.25 ## seconds between path updates (saves CPU on phones)
 @export var hit_flash_time: float = 0.08
+@export var attack_damage: int = 10
+@export var attack_range: float = 1.6 ## metres, centre to centre
+@export var attack_interval: float = 1.0 ## seconds between hits
 
 ## One shared white material for every Glitch's hit flash.
 static var _hit_material: StandardMaterial3D
@@ -20,6 +24,7 @@ var target: Node3D
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _repath_left: float = 0.0
 var _flash_left: float = 0.0
+var _attack_left: float = 0.0
 
 @onready var nav_agent: NavigationAgent3D = $NavigationAgent3D
 @onready var body_mesh: MeshInstance3D = $Body
@@ -37,6 +42,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_update_flash(delta)
+	try_attack(delta)
 
 	if not is_on_floor():
 		velocity.y -= gravity * delta
@@ -66,6 +72,21 @@ func _chase_direction(delta: float) -> Vector3:
 	return to_next.normalized()
 
 
+## Hits the target if it is close enough and the attack cooldown is over.
+## Returns true if a hit landed.
+func try_attack(delta: float) -> bool:
+	_attack_left = maxf(0.0, _attack_left - delta)
+	if target == null or _attack_left > 0.0 or not target.has_method("take_damage"):
+		return false
+	var offset: Vector3 = target.global_position - global_position
+	offset.y = 0.0
+	if offset.length() > attack_range:
+		return false
+	_attack_left = attack_interval
+	target.take_damage(attack_damage)
+	return true
+
+
 func is_dead() -> bool:
 	return health <= 0
 
@@ -81,17 +102,25 @@ func take_damage(amount: int) -> void:
 
 
 func die() -> void:
+	deactivate()
+	# The burst is top_level, so place it where the body was before it plays.
+	death_burst.global_position = body_mesh.global_position
+	death_burst.restart()
+	died.emit(self)
+
+
+## Silently switches the Glitch off (no effect, no signal). Used for parking it in the pool.
+func deactivate() -> void:
+	health = 0
 	body_mesh.visible = false
 	body_mesh.material_override = null
 	# set_deferred: change collision safely after the current physics step, not during it.
 	collision_shape.set_deferred("disabled", true)
 	set_physics_process(false)
 	velocity = Vector3.ZERO
-	death_burst.restart()
-	died.emit(self)
 
 
-## Brings a dead Glitch back to life at a new spot (used by the wave spawner later).
+## Brings a dead Glitch back to life at a new spot.
 func reset(spawn_position: Vector3) -> void:
 	global_position = spawn_position
 	health = max_health
@@ -99,6 +128,7 @@ func reset(spawn_position: Vector3) -> void:
 	body_mesh.material_override = null
 	collision_shape.set_deferred("disabled", false)
 	_repath_left = 0.0
+	_attack_left = attack_interval
 	set_physics_process(true)
 
 

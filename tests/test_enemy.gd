@@ -41,6 +41,50 @@ func test_dies_only_once() -> void:
 	assert_signal_emit_count(enemy, "died", 1)
 
 
+class DummyTarget:
+	extends Node3D
+	var damage_taken: int = 0
+
+	func take_damage(amount: int) -> void:
+		damage_taken += amount
+
+
+func _make_target(at: Vector3) -> DummyTarget:
+	var dummy: DummyTarget = DummyTarget.new()
+	dummy.position = at
+	add_child_autofree(dummy)
+	enemy.target = dummy
+	enemy.set_physics_process(false)
+	return dummy
+
+
+func test_attacks_target_in_range() -> void:
+	var dummy: DummyTarget = _make_target(Vector3(1, 0, 0))
+	assert_true(enemy.try_attack(0.0))
+	assert_eq(dummy.damage_taken, enemy.attack_damage)
+
+
+func test_attack_has_cooldown() -> void:
+	var dummy: DummyTarget = _make_target(Vector3(1, 0, 0))
+	enemy.try_attack(0.0)
+	assert_false(enemy.try_attack(0.1))
+	assert_true(enemy.try_attack(enemy.attack_interval))
+	assert_eq(dummy.damage_taken, enemy.attack_damage * 2)
+
+
+func test_no_attack_out_of_range() -> void:
+	var dummy: DummyTarget = _make_target(Vector3(5, 0, 0))
+	assert_false(enemy.try_attack(0.0))
+	assert_eq(dummy.damage_taken, 0)
+
+
+func test_deactivate_is_silent() -> void:
+	watch_signals(enemy)
+	enemy.deactivate()
+	assert_true(enemy.is_dead())
+	assert_signal_not_emitted(enemy, "died")
+
+
 func test_reset_revives() -> void:
 	enemy.take_damage(enemy.max_health)
 	enemy.reset(Vector3(3, 0, 4))

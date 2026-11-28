@@ -1,8 +1,12 @@
 class_name Player
 extends CharacterBody3D
 ## RUNNER-0: the debt-runner's body inside the Glitchpit.
-## Handles WASD movement, mouse look, gravity and jump.
+## Handles WASD movement, mouse look, gravity, jump and health ("integrity").
 
+signal health_changed(current: int, maximum: int)
+signal died
+
+@export var max_health: int = 100
 @export var move_speed: float = 6.0 ## metres per second
 @export var jump_velocity: float = 5.0 ## upward speed at jump start
 @export var mouse_sensitivity: float = 0.0025 ## radians turned per pixel of mouse motion
@@ -11,11 +15,13 @@ extends CharacterBody3D
 const MAX_PITCH: float = 1.55
 
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+var health: int = 0
 
 @onready var head: Node3D = $Head
 
 
 func _ready() -> void:
+	health = max_health
 	# "Captured" hides the cursor and locks it to the window, so mouse motion turns the view.
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
@@ -46,6 +52,27 @@ func _physics_process(delta: float) -> void:
 	velocity.z = direction.z * move_speed
 
 	move_and_slide()
+
+
+func is_dead() -> bool:
+	return health <= 0
+
+
+func take_damage(amount: int) -> void:
+	if is_dead():
+		return
+	health = maxi(0, health - amount)
+	health_changed.emit(health, max_health)
+	if is_dead():
+		die()
+
+
+## RUNNER-0 flatlines: stop moving and looking, free the mouse so the menu can be clicked.
+func die() -> void:
+	set_physics_process(false)
+	set_process_unhandled_input(false)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	died.emit()
 
 
 ## Turns 2D stick/WASD input into a flat world direction, relative to where the body faces.
